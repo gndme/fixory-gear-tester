@@ -77,3 +77,7 @@ Bộ công cụ kiểm tra chuột gaming, bàn phím cơ, tay cầm và tai ngh
 ## License
 
 MIT — see [LICENSE](./LICENSE).
+
+---
+
+Built by [Lợi Mai Công Trung (gndme)](https://gndme.github.io/) · https://gndme.github.io/
