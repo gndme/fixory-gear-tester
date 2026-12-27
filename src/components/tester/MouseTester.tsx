@@ -140,18 +140,6 @@ export default function MouseTester() {
     lastDownRef.current[key] = now;
   };
 
-  const handleMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
-    const key = BUTTON_MAP[e.button];
-    if (!key) return;
-    const now = resolveHighResEventTimestamp(e.timeStamp);
-    const downTs = lastDownRef.current[key];
-    if (downTs) {
-      prevHoldRef.current[key] = Math.max(0, now - downTs);
-    }
-    lastUpRef.current[key] = now;
-    setActive((s) => ({ ...s, [key]: false }));
-  };
-
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault();
     const now = resolveHighResEventTimestamp(e.timeStamp);
@@ -168,6 +156,28 @@ export default function MouseTester() {
     lastWheelRef.current = { dir, ts: now };
     window.setTimeout(() => setWheelDir((cur) => (cur === dir ? null : cur)), 140);
   };
+
+  // Guarantee button release even if pointer leaves the test pad before mouseup / tab loses focus
+  useEffect(() => {
+    const onWinMouseUp = (e: MouseEvent) => {
+      const key = BUTTON_MAP[e.button];
+      if (!key) return;
+      const now = resolveHighResEventTimestamp(e.timeStamp);
+      const downTs = lastDownRef.current[key];
+      if (downTs) {
+        prevHoldRef.current[key] = Math.max(0, now - downTs);
+      }
+      lastUpRef.current[key] = now;
+      setActive((s) => (s[key] ? { ...s, [key]: false } : s));
+    };
+    const onBlur = () => setActive({});
+    window.addEventListener("mouseup", onWinMouseUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("mouseup", onWinMouseUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, []);
 
   // High-frequency polling rate measurement inside test pad
   useEffect(() => {
@@ -304,7 +314,6 @@ export default function MouseTester() {
           <div
             ref={padRef}
             onMouseDown={handleMouseDown}
-            onMouseUp={handleMouseUp}
             onWheel={handleWheel}
             onContextMenu={(e) => e.preventDefault()}
             onAuxClick={(e) => e.preventDefault()}

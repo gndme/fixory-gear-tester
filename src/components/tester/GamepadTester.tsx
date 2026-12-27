@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -22,10 +20,10 @@ export type GamepadTesterProps = {
 
 // Standard Gamepad Button Mapping (W3C Standard Gamepad specification)
 export const STANDARD_BUTTONS = [
-    { index: 0, id: 'btn_a', label: 'A / ✕', name: 'Nút A (Cross)', group: 'action' },
-    { index: 1, id: 'btn_b', label: 'B / ○', name: 'Nút B (Circle)', group: 'action' },
-    { index: 2, id: 'btn_x', label: 'X / □', name: 'Nút X (Square)', group: 'action' },
-    { index: 3, id: 'btn_y', label: 'Y / △', name: 'Nút Y (Triangle)', group: 'action' },
+    { index: 0, id: 'btn_a', label: 'A / ✕', name: 'Button A (Cross)', group: 'action' },
+    { index: 1, id: 'btn_b', label: 'B / ○', name: 'Button B (Circle)', group: 'action' },
+    { index: 2, id: 'btn_x', label: 'X / □', name: 'Button X (Square)', group: 'action' },
+    { index: 3, id: 'btn_y', label: 'Y / △', name: 'Button Y (Triangle)', group: 'action' },
     { index: 4, id: 'btn_lb', label: 'LB / L1', name: 'Left Bumper (LB/L1)', group: 'bumper' },
     { index: 5, id: 'btn_rb', label: 'RB / R1', name: 'Right Bumper (RB/R1)', group: 'bumper' },
     { index: 6, id: 'btn_lt', label: 'LT / L2', name: 'Left Trigger (LT/L2)', group: 'trigger' },
@@ -34,10 +32,10 @@ export const STANDARD_BUTTONS = [
     { index: 9, id: 'btn_start', label: 'Menu / Options', name: 'Start / Options', group: 'menu' },
     { index: 10, id: 'btn_ls', label: 'LS / L3', name: 'Left Stick Click (L3)', group: 'stick_click' },
     { index: 11, id: 'btn_rs', label: 'RS / R3', name: 'Right Stick Click (R3)', group: 'stick_click' },
-    { index: 12, id: 'btn_dpad_up', label: 'D-Pad ▲', name: 'D-Pad Lên', group: 'dpad' },
-    { index: 13, id: 'btn_dpad_down', label: 'D-Pad ▼', name: 'D-Pad Xuống', group: 'dpad' },
-    { index: 14, id: 'btn_dpad_left', label: 'D-Pad ◀', name: 'D-Pad Trái', group: 'dpad' },
-    { index: 15, id: 'btn_dpad_right', label: 'D-Pad ▶', name: 'D-Pad Phải', group: 'dpad' },
+    { index: 12, id: 'btn_dpad_up', label: 'D-Pad ↑', name: 'D-Pad Up', group: 'dpad' },
+    { index: 13, id: 'btn_dpad_down', label: 'D-Pad ↓', name: 'D-Pad Down', group: 'dpad' },
+    { index: 14, id: 'btn_dpad_left', label: 'D-Pad ←', name: 'D-Pad Left', group: 'dpad' },
+    { index: 15, id: 'btn_dpad_right', label: 'D-Pad →', name: 'D-Pad Right', group: 'dpad' },
     { index: 16, id: 'btn_home', label: 'Guide / Home', name: 'Home / PS / Xbox Button', group: 'menu' },
 ];
 
@@ -473,9 +471,9 @@ export default function GamepadTester({
                     {/* Browser rAF sampling rate (NOT true USB hardware polling rate) */}
                     <div
                         className="bg-white border border-[#D3D7DF] rounded-xl px-3 py-2 text-right shrink-0"
-                        title="Tốc độ khung hình trình duyệt (rAF), không phải USB Polling Rate thật của tay cầm"
+                        title={lang === 'vi' ? 'Tốc độ khung hình trình duyệt (rAF), không phải USB Polling Rate thật của tay cầm' : 'Browser requestAnimationFrame sampling rate, not true USB hardware polling rate'}
                     >
-                        <div className="text-[10px] font-mono text-zinc-500 uppercase">Lấy mẫu (rAF)</div>
+                        <div className="text-[10px] font-mono text-zinc-500 uppercase">{lang === 'vi' ? 'Lấy mẫu (rAF)' : 'Sample (rAF)'}</div>
                         <div className="text-sm sm:text-base font-mono font-bold text-[#181C24]">
                             {pollingRate > 0 ? `~${pollingRate} Hz` : '—'}
                         </div>
@@ -641,8 +639,8 @@ export default function GamepadTester({
                                     </div>
                                 )}
                             </div>
-                            <div className="bg-zinc-100 rounded-xl p-2" title="Sai số độ tròn Circularity Error — cần xoay tròn sát viền tối thiểu 65/72 góc để đủ độ tin cậy">
-                                <div className="text-[10px] font-mono text-zinc-500">Độ tròn</div>
+                            <div className="bg-zinc-100 rounded-xl p-2" title={lang === 'vi' ? 'Sai số độ tròn Circularity Error — cần xoay tròn sát viền tối thiểu 65/72 góc để đủ độ tin cậy' : 'Circularity error — sweep stick along outer rim across at least 65/72 sectors'}>
+                                <div className="text-[10px] font-mono text-zinc-500">{lang === 'vi' ? 'Độ tròn' : 'Circularity'}</div>
                                 <div className="text-xs font-mono font-bold text-[#181C24]">
                                     {leftSampledBins >= 65 && leftCircularityError !== null
                                         ? `${leftCircularityError.toFixed(1)}%`
@@ -652,7 +650,7 @@ export default function GamepadTester({
                                 </div>
                                 {leftSampledBins > 0 && (
                                     <div className="text-[9px] font-mono text-zinc-500 mt-0.5">
-                                        {leftSampledBins}/72 góc
+                                        {leftSampledBins}/72 {lang === 'vi' ? 'góc' : 'sectors'}
                                     </div>
                                 )}
                             </div>
@@ -727,8 +725,8 @@ export default function GamepadTester({
                                     </div>
                                 )}
                             </div>
-                            <div className="bg-zinc-100 rounded-xl p-2" title="Sai số độ tròn Circularity Error — cần xoay tròn sát viền tối thiểu 65/72 góc để đủ độ tin cậy">
-                                <div className="text-[10px] font-mono text-zinc-500">Độ tròn</div>
+                            <div className="bg-zinc-100 rounded-xl p-2" title={lang === 'vi' ? 'Sai số độ tròn Circularity Error — cần xoay tròn sát viền tối thiểu 65/72 góc để đủ độ tin cậy' : 'Circularity error — sweep stick along outer rim across at least 65/72 sectors'}>
+                                <div className="text-[10px] font-mono text-zinc-500">{lang === 'vi' ? 'Độ tròn' : 'Circularity'}</div>
                                 <div className="text-xs font-mono font-bold text-[#181C24]">
                                     {rightSampledBins >= 65 && rightCircularityError !== null
                                         ? `${rightCircularityError.toFixed(1)}%`
@@ -738,7 +736,7 @@ export default function GamepadTester({
                                 </div>
                                 {rightSampledBins > 0 && (
                                     <div className="text-[9px] font-mono text-zinc-500 mt-0.5">
-                                        {rightSampledBins}/72 góc
+                                        {rightSampledBins}/72 {lang === 'vi' ? 'góc' : 'sectors'}
                                     </div>
                                 )}
                             </div>
@@ -879,7 +877,11 @@ export default function GamepadTester({
                             )}
                         </div>
                         <p className="text-[11px] text-zinc-500 leading-relaxed pt-2 border-t border-zinc-200">
-                            Lưu ý kỹ thuật: Một số tay cầm (đặc biệt qua Bluetooth/XInput) tự áp deadzone ở firmware, nên giá trị 0.0% trên trình duyệt cần được đối chiếu thêm thao tác thực tế. Với chỉ số <strong className="text-zinc-700">Độ tròn</strong>, hãy xoay cần sát viền đủ ≥ 65/72 góc.
+                            {lang === 'vi' ? (
+                                <>Lưu ý kỹ thuật: Một số tay cầm (đặc biệt qua Bluetooth/XInput) tự áp deadzone ở firmware, nên giá trị 0.0% trên trình duyệt cần được đối chiếu thêm thao tác thực tế. Với chỉ số <strong className="text-zinc-700">Độ tròn</strong>, hãy xoay cần sát viền đủ ≥ 65/72 góc.</>
+                            ) : (
+                                <>Note: Some controllers (especially over Bluetooth/XInput) apply internal firmware deadzones, so a 0.0% reading in the browser should be double-checked in practice. For <strong className="text-zinc-700">Circularity</strong>, rotate the stick along the outer rim across at least 65/72 sectors.</>
+                            )}
                         </p>
                     </div>
                 </div>
