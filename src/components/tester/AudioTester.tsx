@@ -112,6 +112,12 @@ export function AudioTester({
 
   const [notes, setNotes] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [resultBanner, setResultBanner] = useState<{
+    result: "PASS" | "FAIL";
+    passed: number;
+    failed: number;
+    output: string;
+  } | null>(null);
 
   // Init AudioContext on user interaction
   const getAudioContext = async () => {
@@ -413,25 +419,33 @@ export function AudioTester({
     stopSyncTest();
 
     const finalResult = resultOverride || (allPassed ? "PASS" : "FAIL");
-    const selectedOutputLabel = outputDevices.find((d) => d.deviceId === selectedOutputId)?.label || null;
-    const selectedInputLabel = inputDevices.find((d) => d.deviceId === selectedInputId)?.label || null;
+    const selectedOutputLabel =
+      outputDevices.find((d) => d.deviceId === selectedOutputId)?.label || at.output_default;
 
-    const formatCheck = (v: CheckStatus) => (v === true ? "PASS" : v === false ? "FAIL" : "NOT_TESTED");
-
-    const summary = {
+    setResultBanner({
       result: finalResult,
-      output_device: selectedOutputLabel,
-      input_device: selectedInputLabel,
-      left_channel: formatCheck(checks.driver_left),
-      right_channel: formatCheck(checks.driver_right),
-      stereo_balance: formatCheck(checks.stereo_balance),
-      distortion_test: formatCheck(checks.no_distortion),
-      mic_status: formatCheck(checks.mic_clear),
-      notes: notes || "",
-    };
+      passed: passedCount,
+      failed: failedCount,
+      output: selectedOutputLabel,
+    });
+    setTimeout(() => setIsSubmitting(false), 150);
+  };
 
-    void summary;
-    setTimeout(() => setIsSubmitting(false), 300);
+  const handleReset = () => {
+    stopTone();
+    stopSyncTest();
+    setChecks({
+      driver_left: null,
+      driver_right: null,
+      stereo_balance: null,
+      no_distortion: null,
+      mic_clear: null,
+      anc_ambient: null,
+      battery_charging: null,
+      touch_controls: null,
+    });
+    setNotes("");
+    setResultBanner(null);
   };
 
   return (
@@ -461,6 +475,14 @@ export function AudioTester({
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <Button
             type="button"
+            onClick={handleReset}
+            className="px-3 py-2 sm:py-2.5 bg-white/10 hover:bg-white/15 text-white border border-white/15 text-[11px] font-mono font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+          >
+            <RotateCcw className="size-3.5" />
+            <span>{lang === "vi" ? "Đặt lại" : "Reset"}</span>
+          </Button>
+          <Button
+            type="button"
             disabled={isSubmitting}
             onClick={() => handleFinish("FAIL")}
             className="px-3.5 py-2 sm:px-4 sm:py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[11px] font-mono font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
@@ -482,6 +504,27 @@ export function AudioTester({
 
       {/* 2. BODY CONTENT */}
       <div className="p-4 sm:p-6 space-y-6">
+        {resultBanner && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
+              resultBanner.result === "PASS"
+                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                : "border-rose-500/40 bg-rose-500/15 text-rose-200"
+            }`}
+          >
+            <span>
+              <strong>{resultBanner.result}</strong> — {lang === "vi" ? "Đạt" : "Passed"}: {resultBanner.passed}/8 •{" "}
+              {lang === "vi" ? "Lỗi" : "Failed"}: {resultBanner.failed}/8 ({resultBanner.output})
+            </span>
+            <button
+              type="button"
+              onClick={() => setResultBanner(null)}
+              className="rounded-lg border border-white/20 px-2 py-1 font-mono text-[11px] hover:bg-white/10"
+            >
+              {lang === "vi" ? "Đóng" : "Dismiss"}
+            </button>
+          </div>
+        )}
 
         {/* DEVICE INPUT / OUTPUT SELECTOR */}
         <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0e0e18] border border-white/10 grid grid-cols-1 md:grid-cols-2 gap-3">
