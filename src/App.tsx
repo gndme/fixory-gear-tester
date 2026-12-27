@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { Mouse, Keyboard, Gamepad2, Headphones, Github, Globe } from "lucide-react";
 import { LanguageProvider, useLanguage } from "@/i18n/LanguageContext";
 import { SUPPORTED_LANGUAGES } from "@/i18n/types";
-import MouseTester from "@/components/tester/MouseTester";
-import KeyboardTester from "@/components/tester/KeyboardTester";
-import GamepadTester from "@/components/tester/GamepadTester";
-import AudioTester from "@/components/tester/AudioTester";
+import MouseTester from "@/testers/mouse/MouseTester";
+import KeyboardTester from "@/testers/keyboard/KeyboardTester";
+import GamepadTester from "@/testers/gamepad/GamepadTester";
+import AudioTester from "@/testers/audio/AudioTester";
 
 type TabId = "mouse" | "keyboard" | "gamepad" | "audio";
 
@@ -64,7 +64,7 @@ function Shell() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-6xl overflow-x-auto px-4 pb-0 sm:px-6">
+        <div className="mx-auto max-w-6xl overflow-x-auto px-4 pb-0 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <nav className="flex gap-1" aria-label="Tester modes">
             {TABS.map(({ id, labelVi, labelEn, icon: Icon }) => {
               const active = tab === id;
@@ -76,7 +76,7 @@ function Shell() {
                     setTab(id);
                     window.scrollTo({ top: 0 });
                   }}
-                  className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 sm:gap-2 border-b-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                     active
                       ? "border-[#4338CA] text-[#4338CA]"
                       : "border-transparent text-[#525A66] hover:text-[#181C24]"
@@ -95,7 +95,7 @@ function Shell() {
         {tab === "mouse" && <MouseTester />}
         {tab === "keyboard" && <KeyboardTester />}
         {tab === "gamepad" && <GamepadTester />}
-        {tab === "audio" && <AudioTester model={isVi ? "Tai nghe" : "Headset"} />}
+        {tab === "audio" && <AudioTester />}
       </main>
 
       <footer className="border-t border-[#D3D7DF] bg-[#FAFBFD] py-5 text-xs text-[#525A66]">

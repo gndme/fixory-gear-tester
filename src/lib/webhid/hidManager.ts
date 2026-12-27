@@ -1,6 +1,4 @@
 import { WebHIDDiagnosticResult, HardwareBrand, HIDDevice } from "./types";
-import { probeLogitechHID } from "./protocols/logitech";
-import { probeRazerHID } from "./protocols/razer";
 
 export const KNOWN_GAMING_VIDS = {
   LOGITECH: 0x046d,
@@ -114,25 +112,11 @@ export async function runWebHIDDiagnostics(
   const brand = resolveHardwareBrand(device.vendorId, device.productName);
   const deviceType = inferDeviceType(device, preferredType);
 
-  let isWireless = /wireless|lightspeed|hyperspeed|2\.4g|receiver|dongle|bt/i.test(device.productName || "");
-  let batteryMv: number | null = null;
-  let batteryPercent: number | null = null;
-  let isCharging: boolean | null = null;
-  let firmwareVersion: string | null = null;
-
-  if (brand === "LOGITECH") {
-    const info = await probeLogitechHID(device);
-    isWireless = info.isWireless || isWireless;
-    batteryMv = info.batteryMv;
-    batteryPercent = info.batteryPercent;
-    isCharging = info.isCharging;
-    firmwareVersion = info.firmwareVersion;
-  } else if (brand === "RAZER") {
-    const info = await probeRazerHID(device);
-    isWireless = info.isWireless || isWireless;
-    batteryMv = info.batteryMv;
-    batteryPercent = info.batteryPercent;
-    firmwareVersion = info.firmwareVersion;
+  let isWireless = /wireless|lightspeed|hyperspeed|2\.4g|receiver|dongle|\bbt\b/i.test(
+    device.productName || ""
+  );
+  if (brand === "LOGITECH" && device.productId >= 0xc500 && device.productId <= 0xc5ff) {
+    isWireless = true;
   }
 
   const hidUsages = device.collections.map((c) => ({
@@ -149,10 +133,10 @@ export async function runWebHIDDiagnostics(
     productName: device.productName || "Unknown HID Device",
     deviceType,
     isWireless,
-    batteryMv,
-    batteryPercent,
-    isCharging,
-    firmwareVersion,
+    batteryMv: null,
+    batteryPercent: null,
+    isCharging: null,
+    firmwareVersion: null,
     serialNumber: null,
     capturedVia: "WEBHID",
     hidUsages,

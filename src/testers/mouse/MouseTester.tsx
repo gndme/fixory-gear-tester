@@ -319,13 +319,13 @@ export default function MouseTester() {
             onAuxClick={(e) => e.preventDefault()}
             className="select-none rounded-2xl border-2 border-dashed border-[#C7CCEE] bg-[#FAFBFD] p-5 transition-colors hover:border-[#4338CA]"
           >
-            <div className="mb-3 flex items-center justify-between text-xs text-[#525A66]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[#525A66]">
               <span>
                 {isVi
                   ? "Click, giữ kéo, lăn cuộn hoặc di chuột nhanh trong vùng này"
                   : "Click, hold, scroll, or move rapidly inside this area"}
               </span>
-              <span className="font-mono font-semibold text-[#181C24] tabular-nums">
+              <span className="whitespace-nowrap font-mono font-semibold text-[#181C24] tabular-nums">
                 {pollingHz} Hz <span className="font-normal text-[#525A66]">(peak {peakPollingHz} Hz)</span>
               </span>
             </div>
