@@ -30,27 +30,15 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { getTesterWidgetsT } from "@/i18n/testerWidgetsTranslations";
 
 export interface AudioTesterProps {
-  deviceCode?: string;
   brand?: string;
   model?: string;
   color?: string;
-  mode?: "customer" | "technician";
-  testPhase?: "PRE_REPAIR" | "POST_REPAIR";
-  onTestComplete?: (result: any) => void;
-  onClose?: () => void;
-  displayMode?: "modal" | "inline";
 }
 
 export function AudioTester({
-  deviceCode = "",
   brand = "",
-  model = "Tai nghe",
+  model = "Headset",
   color = "",
-  mode = "technician",
-  testPhase = "PRE_REPAIR",
-  onTestComplete,
-  onClose,
-  displayMode = "inline",
 }: AudioTesterProps) {
   const { lang } = useLanguage();
   const at = getTesterWidgetsT(lang).audio;
@@ -430,39 +418,20 @@ export function AudioTester({
 
     const formatCheck = (v: CheckStatus) => (v === true ? "PASS" : v === false ? "FAIL" : "NOT_TESTED");
 
-    const payload = {
-      type: "audio",
-      tester_type: "audio",
-      tester_profile: "AUDIO_VERIFICATION",
+    const summary = {
       result: finalResult,
-      test_phase: testPhase,
       output_device: selectedOutputLabel,
       input_device: selectedInputLabel,
-      checks: checks,
       left_channel: formatCheck(checks.driver_left),
       right_channel: formatCheck(checks.driver_right),
       stereo_balance: formatCheck(checks.stereo_balance),
       distortion_test: formatCheck(checks.no_distortion),
       mic_status: formatCheck(checks.mic_clear),
-      anc_status: formatCheck(checks.anc_ambient),
-      battery_dock: formatCheck(checks.battery_charging),
-      touch_controls: formatCheck(checks.touch_controls),
-      notes: notes || (finalResult === "PASS" ? "Âm thanh 2 tai & micro hoạt động ổn định" : `Phát hiện ${failedCount > 0 ? failedCount : 1} lỗi âm thanh / micro`),
-      checklist: {
-        powers_on: checks.battery_charging !== false,
-        stable_voltage: checks.battery_charging !== false,
-        boots_normally: checks.stereo_balance !== false,
-        main_function: checks.driver_left !== false && checks.driver_right !== false,
-        reconnect_passed: checks.anc_ambient !== false,
-      },
+      notes: notes || "",
     };
 
-    if (onTestComplete) {
-      onTestComplete(payload);
-    }
-    if (mode === "customer") {
-      setTimeout(() => setIsSubmitting(false), 300);
-    }
+    void summary;
+    setTimeout(() => setIsSubmitting(false), 300);
   };
 
   return (
@@ -476,19 +445,14 @@ export function AudioTester({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-white font-black text-base sm:text-xl uppercase tracking-widest font-mono">
-                {mode === "customer" ? at.title_customer : at.title_tech}
+                {at.title_customer}
               </h2>
-              {mode === "technician" && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
-                  {testPhase === "PRE_REPAIR" ? "PRE-REPAIR CHẨN ĐOÁN" : "POST-REPAIR RELEASE TEST"}
-                </span>
-              )}
               <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">
                 WEB AUDIO ENGINE
               </span>
             </div>
             <p className="text-neutral-300 text-[10px] sm:text-xs font-bold uppercase tracking-widest mt-0.5 font-mono">
-              {brand ? `${brand} ` : ""}{model === "Tai nghe" && lang !== "vi" ? "" : model} {color ? `(${color}) ` : ""}{at.subtitle_suffix}
+              {brand ? `${brand} ` : ""}{model === "Tai nghe" && lang !== "vi" ? "Headset" : model} {color ? `(${color}) ` : ""}{at.subtitle_suffix}
             </p>
           </div>
         </div>
@@ -502,7 +466,7 @@ export function AudioTester({
             className="px-3.5 py-2 sm:px-4 sm:py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[11px] font-mono font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
           >
             <XCircle className="size-4" />
-            <span>{mode === "customer" ? at.btn_fail_customer : at.btn_fail_tech}</span>
+            <span>{at.btn_fail_customer}</span>
           </Button>
           <Button
             type="button"
@@ -511,13 +475,13 @@ export function AudioTester({
             className="px-4 py-2 sm:px-5 sm:py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-emerald-500/25 cursor-pointer flex items-center gap-1.5"
           >
             {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4 stroke-[2.5]" />}
-            <span>{mode === "customer" ? at.btn_pass_customer : at.btn_pass_tech}</span>
+            <span>{at.btn_pass_customer}</span>
           </Button>
         </div>
       </div>
 
       {/* 2. BODY CONTENT */}
-      <div className={`p-4 sm:p-6 space-y-6 ${displayMode === "modal" ? "overflow-y-auto max-h-[75vh] custom-scrollbar" : ""}`}>
+      <div className="p-4 sm:p-6 space-y-6">
 
         {/* DEVICE INPUT / OUTPUT SELECTOR */}
         <div className="p-3.5 sm:p-4 rounded-2xl bg-[#0e0e18] border border-white/10 grid grid-cols-1 md:grid-cols-2 gap-3">

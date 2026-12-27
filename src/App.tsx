@@ -94,8 +94,8 @@ function Shell() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
         {tab === "mouse" && <MouseTester />}
         {tab === "keyboard" && <KeyboardTester />}
-        {tab === "gamepad" && <GamepadTester displayMode="inline" mode="customer" />}
-        {tab === "audio" && <AudioTester displayMode="inline" mode="customer" model={isVi ? "Tai nghe" : "Headset"} />}
+        {tab === "gamepad" && <GamepadTester />}
+        {tab === "audio" && <AudioTester model={isVi ? "Tai nghe" : "Headset"} />}
       </main>
 
       <footer className="border-t border-[#D3D7DF] bg-[#FAFBFD] py-5 text-xs text-[#525A66]">

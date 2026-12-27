@@ -1,22 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Zap, Loader2, RefreshCw, Vibrate, BadgeCheck, Gamepad2, Circle, SlidersHorizontal, Activity } from 'lucide-react';
+import { Zap, Loader2, RefreshCw, Vibrate, Gamepad2, Circle, SlidersHorizontal, Activity } from 'lucide-react';
 import { isWebHIDSupported, requestGamingGearDevice, runWebHIDDiagnostics } from '@/lib/webhid/hidManager';
 import { HallEffectCircularityAnalyzer } from '@/lib/webhid/protocols/circularityAnalyzer';
 import { WebHIDDiagnosticResult } from '@/lib/webhid/types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { getTesterWidgetsT } from '@/i18n/testerWidgetsTranslations';
-
-export type GamepadTesterProps = {
-    displayMode?: 'modal' | 'inline';
-    mode?: 'customer' | 'technician';
-    testPhase?: 'PRE_REPAIR' | 'POST_REPAIR';
-    passStreak?: number;
-    initialReportedIssues?: string[];
-    onClose?: () => void;
-    onTestComplete?: (result: any) => void;
-};
 
 // Standard Gamepad Button Mapping (W3C Standard Gamepad specification)
 export const STANDARD_BUTTONS = [
@@ -39,15 +29,7 @@ export const STANDARD_BUTTONS = [
     { index: 16, id: 'btn_home', label: 'Guide / Home', name: 'Home / PS / Xbox Button', group: 'menu' },
 ];
 
-export default function GamepadTester({
-    displayMode = 'inline',
-    mode = 'customer',
-    testPhase = 'POST_REPAIR',
-    passStreak = 0,
-    initialReportedIssues = [],
-    onClose,
-    onTestComplete
-}: GamepadTesterProps) {
+export default function GamepadTester() {
     const { lang } = useLanguage();
     const gt = getTesterWidgetsT(lang).gamepad;
     const [connectedIndex, setConnectedIndex] = useState<number | null>(null);
@@ -126,9 +108,6 @@ export default function GamepadTester({
             setIsConnectingHid(false);
         }
     };
-
-    // Focus controls for technician mode
-    const [focusControls, setFocusControls] = useState<string[]>(initialReportedIssues || []);
 
     // ── 1. Gamepad Detection & Loop ──────────────────────────────────────────
     const scanGamepads = useCallback(() => {
@@ -357,83 +336,6 @@ export default function GamepadTester({
     const leftDriftInfo = getDriftSeverity(leftRestOffset);
     const rightDriftInfo = getDriftSeverity(rightRestOffset);
 
-    // ── 6. Save Hardware Test Run (Technician Mode) ───────────────────────────
-    const handleCompleteTechnicianTest = () => {
-        if (!onTestComplete) return;
-
-        const lVal = leftRestOffset ?? 0;
-        const rVal = rightRestOffset ?? 0;
-        const hasLeftDrift = leftRestOffset !== null && leftRestOffset >= 0.12;
-        const hasRightDrift = rightRestOffset !== null && rightRestOffset >= 0.12;
-        const hasWarningDrift = !hasLeftDrift && !hasRightDrift && ((leftRestOffset !== null && leftRestOffset >= 0.06) || (rightRestOffset !== null && rightRestOffset >= 0.06));
-        const hasSevereIssue = hasLeftDrift || hasRightDrift;
-
-        const failedControls: string[] = [];
-        if (hasLeftDrift) failedControls.push('left_analog_drift');
-        if (hasRightDrift) failedControls.push('right_analog_drift');
-
-        const resultStatus = hasSevereIssue ? 'FAIL' : 'PASS';
-        const leftReport = leftAnalyzerRef.current.computeReport();
-        const rightReport = rightAnalyzerRef.current.computeReport();
-
-        const payload = {
-            result: resultStatus,
-            type: 'gamepad',
-            tester_type: 'gamepad',
-            tester_profile: 'STANDARD_GAMEPAD',
-            gamepad_id: gamepadName,
-            polling_rate: pollingRate > 0 ? pollingRate : null,
-            polling_rate_source: 'BROWSER_RAF',
-            stick_left: {
-                rest_drift: leftRestOffset,
-                rest_drift_max: leftRestMax,
-                rest_sample_count: leftRestBufRef.current.length,
-                max_reach: leftMaxOffset,
-                has_drift: hasLeftDrift,
-                circularity_error_pct: leftReport.sampledBins >= 65 ? leftReport.circularityErrorPercent : null,
-                circularity_grade: leftReport.sampledBins >= 65 ? leftReport.grade : null,
-                circularity_sampled_bins: leftReport.sampledBins,
-            },
-            stick_right: {
-                rest_drift: rightRestOffset,
-                rest_drift_max: rightRestMax,
-                rest_sample_count: rightRestBufRef.current.length,
-                max_reach: rightMaxOffset,
-                has_drift: hasRightDrift,
-                circularity_error_pct: rightReport.sampledBins >= 65 ? rightReport.circularityErrorPercent : null,
-                circularity_grade: rightReport.sampledBins >= 65 ? rightReport.grade : null,
-                circularity_sampled_bins: rightReport.sampledBins,
-            },
-            triggers: {
-                lt_max: ltMax,
-                rt_max: rtMax
-            },
-            buttons_tested: STANDARD_BUTTONS.filter((_, idx) => buttonPressCounts[idx] > 0).map(b => b.id),
-            passed_controls: STANDARD_BUTTONS.filter((_, idx) => buttonPressCounts[idx] > 0).map(b => b.id),
-            applicable_controls: STANDARD_BUTTONS.map(b => b.id),
-            failed_controls: failedControls,
-            all_green: !hasSevereIssue,
-            webhid: hidResult,
-            battery_mv: hidResult?.batteryMv ?? null,
-            is_wireless: hidResult?.isWireless ?? null,
-            hardware_brand: hidResult?.brand ?? null,
-            checklist: {
-                powers_on: connectedIndex !== null,
-                stable_voltage: null,
-                boots_normally: connectedIndex !== null,
-                main_function: !hasSevereIssue,
-                reconnect_passed: null
-            },
-            notes: hasSevereIssue 
-                ? `Phát hiện lỗi phần cứng: ${failedControls.join(', ')} (Left Drift: ${(lVal * 100).toFixed(1)}%, Right Drift: ${(rVal * 100).toFixed(1)}%)`
-                : hasWarningDrift
-                ? `Cảnh báo rơ nhẹ tâm analog (Left Drift: ${(lVal * 100).toFixed(1)}%, Right Drift: ${(rVal * 100).toFixed(1)}%), các nút phản hồi tốt`
-                : `Đo kiểm tay cầm đạt chuẩn (Left Drift: ${leftRestOffset !== null ? `${(leftRestOffset * 100).toFixed(1)}%` : 'chưa đo'}, Right Drift: ${rightRestOffset !== null ? `${(rightRestOffset * 100).toFixed(1)}%` : 'chưa đo'})`
-        };
-
-        onTestComplete(payload);
-    };
-
     return (
         <div className="w-full max-w-6xl mx-auto flex flex-col gap-6 text-[#181C24] font-sans select-none">
             {/* INLINE NOTICE BANNER (replaces native alert()) */}
@@ -530,19 +432,6 @@ export default function GamepadTester({
                         <Vibrate className="size-3.5 mr-1" strokeWidth={1.75} />
                         {vibrating ? gt.vibrating : gt.test_rumble}
                     </Button>
-
-                    {/* Technician Mode Save Button */}
-                    {mode === 'technician' && (
-                        <Button
-                            size="sm"
-                            onClick={handleCompleteTechnicianTest}
-                            disabled={connectedIndex === null}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold h-9 shadow-sm"
-                        >
-                            <BadgeCheck className="size-3.5 mr-1" strokeWidth={1.75} />
-                            Lưu Kết Quả Test ({testPhase})
-                        </Button>
-                    )}
                 </div>
             </div>
 
