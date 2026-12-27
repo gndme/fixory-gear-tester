@@ -1,30 +1,34 @@
 # FIXORY Gear Tester
 
-Standalone browser-based hardware tester for gaming mice, mechanical keyboards, gamepads, and headsets. Extracted from the public diagnostic tools at [fixorylab.vn](https://fixorylab.vn) and released under the MIT license.
+Lightweight browser-based hardware tester for gaming mice, mechanical keyboards, gamepads, and headsets.
 
-Everything runs locally in your browser. No device data is uploaded to any server.
+Live versions are available on [fixorylab.vn](https://fixorylab.vn): [Mouse](https://fixorylab.vn/test-chuot) · [Keyboard](https://fixorylab.vn/test-ban-phim) · [Gamepad](https://fixorylab.vn/test-tay-cam) · [Audio & Mic](https://fixorylab.vn/test-tai-nghe).
 
-## Included Tools
+All diagnostics run locally in your browser. No device telemetry is sent to any server.
 
-- **Mouse Tester**: Click counter per button (LMB/RMB/MMB/M4/M5), double-click bounce detection (`< 45ms` Down→Down or `< 18ms` Up→Down), hold/drag dropout detection (`hold >= 150ms` then `< 20ms` gap), scroll reverse-jump detection (`< 85ms`), polling rate measurement (`Hz`), and optional WebHID USB descriptor lookup.
-- **Keyboard Tester**: ANSI compact matrix visualizer, dead key check, key chatter detection (`< 40ms` release-to-press), peak simultaneous rollover (NKRO), and optional WebHID descriptor lookup.
-- **Gamepad Tester**: Standard W3C Gamepad API mapping, 72-sector angular binning for analog stick circularity error, rest drift / recommended deadzone calculation, trigger pressure bars, and rumble test.
-- **Audio & Mic Tester**: Left/right stereo balance check, 20Hz–20kHz frequency sweep, microphone level monitor with short record/playback, and latency beep check.
+## Features
 
-## Browser Notes
+- **Mouse**: LMB/RMB/MMB/M4/M5 click counters, double-click bounce detection (`< 45ms` Down→Down, `< 18ms` Up→Down), hold/drag dropout detection (`hold ≥ 150ms` then `< 20ms` gap), scroll reverse-jump check (`< 85ms`), polling rate (`Hz`), interactive SVG, and optional WebHID USB info.
+- **Keyboard**: Compact 6-row ANSI matrix, dead-key check, key chatter detection (`< 40ms` release-to-press), peak simultaneous rollover (NKRO), and optional WebHID USB info.
+- **Gamepad**: Standard W3C Gamepad API mapping (`B0–B16`), analog stick drift tracking, 72-sector circularity error radar (requires `≥ 65/72` sectors for reading), LT/RT pressure bars, rumble test, and optional WebHID USB info.
+- **Audio & Mic**: Left/right stereo check, 60Hz/1kHz/10kHz quick tones, 20Hz–20kHz sweep (6s), 3.5s mic record & playback with live meter, and 1Hz A/V sync pulse.
 
-- Standard mouse, keyboard, gamepad, and audio tests work in modern desktop Chromium browsers and Firefox.
+## Browser Support
+
+- Standard mouse, keyboard, gamepad, and audio tests work in modern Chromium browsers and Firefox.
 - **WebHID** (reading USB `VID:PID`, product name, and HID usage collections) requires **Google Chrome** or **Microsoft Edge** over HTTPS or `localhost`.
-- Fields that cannot be read directly from the browser (such as raw battery voltage in mV or internal firmware versions for locked protocols) are reported as `null` rather than estimated.
+- Fields that cannot be reliably read from the browser (raw battery voltage in mV, locked firmware versions) remain `null` instead of estimated values.
 
-## Local Development
+## Run Locally
 
 ```bash
+git clone https://github.com/gndme/fixory-gear-tester.git
+cd fixory-gear-tester
 npm install
 npm run dev
 ```
 
-Build for production:
+Production build:
 
 ```bash
 npm run build
@@ -35,34 +39,40 @@ npm run preview
 
 ```text
 src/
-  components/
-    tester/
+  testers/
+    mouse/
       MouseTester.tsx
       MouseSVG.tsx
       mouseBounceDetector.ts
+    keyboard/
       KeyboardTester.tsx
+    gamepad/
       GamepadTester.tsx
+      circularityAnalyzer.ts
+    audio/
       AudioTester.tsx
-    ui/
-      button.tsx
-      badge.tsx
-  lib/
-    webhid/
-      hidManager.ts
-      types.ts
-      protocols/
-        circularityAnalyzer.ts
-        logitech.ts
-        razer.ts
+  components/ui/
+    button.tsx
+    badge.tsx
+  lib/webhid/
+    hidManager.ts
+    types.ts
   i18n/
     LanguageContext.tsx
-    testerWidgetsTranslations.ts
     types.ts
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. If you add protocol parsing for a new HID device, include the exact `VID:PID` and keep unreadable fields as `null`.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on bug fixes, translations, and submitting new USB `VID:PID` mappings.
+
+## Tiếng Việt (Tóm tắt)
+
+Bộ công cụ kiểm tra chuột gaming, bàn phím cơ, tay cầm và tai nghe/micro chạy trực tiếp trên trình duyệt — không cần cài đặt, không gửi dữ liệu thiết bị lên máy chủ.
+
+- Chạy local: `npm install && npm run dev` (mở bằng Chrome/Edge để dùng đầy đủ WebHID).
+- Phát hiện và tách riêng từ bộ công cụ kiểm tra công khai của [FIXORY Lab](https://fixorylab.vn).
+- Đóng góp thêm `VID:PID` chuột/phím mới: mở issue theo mẫu **New HID Device** trên GitHub.
 
 ## License
 

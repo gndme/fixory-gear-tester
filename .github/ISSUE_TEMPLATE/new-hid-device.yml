@@ -1,0 +1,45 @@
+name: New HID Device
+description: Submit a USB VID:PID so the tester can identify your device brand
+title: "[WebHID] Add device: "
+labels: ["webhid"]
+body:
+  - type: input
+    id: brand_model
+    attributes:
+      label: Brand & exact model
+      placeholder: e.g. ATK Dragonfly F1 Pro Max
+    validations:
+      required: true
+  - type: input
+    id: vid_pid
+    attributes:
+      label: USB VID:PID
+      description: Copy the 4-hex-digit Vendor ID and Product ID shown in the tester after connecting via WebHID.
+      placeholder: e.g. 3554:F58E
+    validations:
+      required: true
+  - type: dropdown
+    id: device_type
+    attributes:
+      label: Device type
+      options:
+        - Mouse
+        - Keyboard
+        - Gamepad
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection mode
+      options:
+        - Wired USB
+        - 2.4GHz Wireless Receiver
+        - Bluetooth
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional notes
+      placeholder: Any quirks noticed during testing (optional)
