@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+:root {
+  --studio-bg: #eceef2;
+  --studio-surface: #fafbfd;
+  --studio-border: #d3d7df;
+  --studio-text: #181c24;
+  --studio-muted: #525a66;
+  --studio-accent: #4338ca;
+  --studio-accent-hover: #3730a3;
+}
+
+body {
+  background-color: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
